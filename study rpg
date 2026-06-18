@@ -1,0 +1,130 @@
+import random
+import time
+
+class Character:
+    def __init__(self, name):
+        self.name = name
+        self.level = 1
+        self.exp = 0
+        self.max_exp = 100
+        self.atk = 10  # 나의 기본 논리력/암기력 (공격력)
+        self.hp = 50   # 나의 멘탈 체력
+        self.max_hp = 50
+
+    def train(self, hours):
+        print(f"\n🔥 {self.name}(이)가 {hours}시간 동안 지옥의 훈련(공부)을 시작합니다...")
+        time.sleep(1)
+        
+        # 1시간당 30의 경험치와 능력치 상승
+        earned_exp = hours * 30
+        self.exp += earned_exp
+        print(f"✨ 훈련 완료! 경험치 +{earned_exp}을(를) 획득했습니다.")
+        
+        # 레벨업 메커니즘
+        while self.exp >= self.max_exp:
+            self.exp -= self.max_exp
+            self.level += 1
+            self.max_exp = int(self.max_exp * 1.2)
+            self.atk += 5
+            self.max_hp += 10
+            self.hp = self.max_hp
+            print(f"🎉 🎉 LEVEL UP! [레벨 {self.level}]이 되었습니다! 공격력(atk)이 {self.atk}로 상승합니다!")
+
+    def status(self):
+        print("\n" + "="*30)
+        print(f"🛡️  [{self.name}의 현재 스탯]")
+        print(f"▶ 레벨: {self.level}")
+        print(f"▶ HP(멘탈): {self.hp}/{self.max_hp}")
+        print(f"▶ ATK(학습력): {self.atk}")
+        print(f"▶ EXP(경험치): {self.exp}/{self.max_exp}")
+        print("="*30)
+
+class ExamMonster:
+    def __init__(self, name, level):
+        self.name = name
+        self.level = level
+        self.hp = level * 35   # 시험의 난이도 (문제 수/배점)
+        self.atk = level * 4   # 시험의 압박감 (멘탈 데미지)
+
+def battle(player, monster):
+    print(f"\n🚨 🚨 🚨 거대 몬스터 [{monster.name} (Lv.{monster.level})]가 나타났습니다! 🚨 🚨 🚨")
+    print(f"📊 몬스터 체력: {monster.hp} | 몬스터 공격력: {monster.atk}")
+    print("⚔️ 시험(전투)을 시작합니다!")
+    time.sleep(1)
+    
+    player_hp = player.hp
+    
+    while player_hp > 0 and monster.hp > 0:
+        print("\n" + "-"*20)
+        # 플레이어의 턴 (시험 문제를 푼다!)
+        dmg_to_monster = player.atk + random.randint(-3, 5)
+        monster.hp -= dmg_to_monster
+        print(f"✍️  {player.name}의 정답 폭격! [{monster.name}]에게 {dmg_to_monster}의 데미지!")
+        if monster.hp <= 0:
+            print(f"🏁 [{monster.name}]를 완벽하게 토벌했습니다! 시험 통과! 올A+!")
+            break
+            
+        time.sleep(0.5)
+        
+        # 몬스터의 턴 (어려운 킬러 문항의 반격!)
+        dmg_to_player = monster.atk + random.randint(-2, 3)
+        player_hp -= dmg_to_player
+        print(f"💥 {monster.name}의 킬러 문항 습격! {player.name}의 멘탈(HP)이 {dmg_to_player} 깎였습니다. (남은 HP: {max(0, player_hp)})")
+        if player_hp <= 0:
+            print(f"💀 멘탈이 바사삭 부서졌습니다... [{monster.name}] 레이드 실패. (재시험 각)")
+            break
+            
+        time.sleep(0.5)
+
+# --- 게임 시뮬레이션 플레이 ---
+def game_start():
+    print("🎲 나의 RPG 공부 시뮬레이터에 오신 것을 환영합니다! 🎲")
+    name = input("당신의 캐릭터 이름을 입력하세요: ")
+    player = Character(name)
+    
+    while True:
+        player.status()
+        print("\n[행동 선택]")
+        print("1. 📚 훈련하기 (공부 시간 입력)")
+        print("2. 👹 시험 몬스터 사냥하기 (중간고사/기말고사)")
+        print("3. ❌ 게임 종료")
+        
+        choice = input("무엇을 하시겠습니까? (1/2/3): ")
+        
+        if choice == '1':
+            try:
+                hours = float(input("⌛ 몇 시간 동안 훈련(공부)하시겠습니까?: "))
+                if hours > 0:
+                    player.train(hours)
+                else:
+                    print("❌ 0보다 큰 시간을 입력해주세요.")
+            except ValueError:
+                print("❌ 올바른 숫자를 입력해주세요.")
+                
+        elif choice == '2':
+            print("\n[몬스터 선택]")
+            print("1. 🦟 쪽지시험 몬스터 (Lv.1)")
+            print("2. 🦁 중간고사 보스 (Lv.3)")
+            print("3. 🐲 기말고사 최종 보스 (Lv.6)")
+            m_choice = input("어떤 몬스터와 싸우시겠습니까? (1/2/3): ")
+            
+            if m_choice == '1':
+                monster = ExamMonster("쪽지시험 슬라임", 1)
+            elif m_choice == '2':
+                monster = ExamMonster("중간고사 켈베로스", 3)
+            elif m_choice == '3':
+                monster = ExamMonster("기말고사 데스윙", 6)
+            else:
+                print("❌ 잘못된 선택입니다.")
+                continue
+                
+            battle(player, monster)
+            
+        elif choice == '3':
+            print("🏁 시뮬레이터를 종료합니다. 다음 훈련 때 만나요!")
+            break
+        else:
+            print("❌ 잘못된 번호입니다. 다시 선택해주세요.")
+
+if __name__ == "__main__":
+    game_start()
